@@ -1,7 +1,7 @@
 {
   "name": "@tensorust/sdk",
-  "version": "0.1.0",
-  "description": "Typed TypeScript client for the Tensorust APIs: restricted-party screening, LLM prices, UAS airspace and Remote ID, SBOM attestation.",
+  "version": "0.2.0",
+  "description": "Typed TypeScript client for the Tensorust APIs: restricted-party screening, LLM prices, UAS airspace and Remote ID, SBOM attestation, LLM spend router.",
   "license": "MIT",
   "author": "Tensorust LLC",
   "homepage": "https://github.com/Mattbusel/tensorust-js#readme",
@@ -19,7 +19,10 @@
     "uas",
     "remote-id",
     "sbom",
-    "openapi"
+    "openapi",
+    "llm-router",
+    "model-routing",
+    "grounding"
   ],
   "type": "module",
   "engines": {
@@ -48,6 +51,10 @@
     "./pro": {
       "types": "./dist/pro.d.ts",
       "import": "./dist/pro.js"
+    },
+    "./router": {
+      "types": "./dist/router.d.ts",
+      "import": "./dist/router.js"
     },
     "./package.json": "./package.json"
   },

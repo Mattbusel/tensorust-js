@@ -1,13 +1,21 @@
 {
   "name": "@tensorust/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
     "./feed": "./src/feed.ts",
     "./prices": "./src/prices.ts",
     "./uas": "./src/uas.ts",
-    "./pro": "./src/pro.ts"
+    "./pro": "./src/pro.ts",
+    "./router": "./src/router.ts"
   },
-  "publish": { "include": ["src/**/*.ts", "README.md", "LICENSE", "CHANGELOG.md"] }
+  "publish": {
+    "include": [
+      "src/**/*.ts",
+      "README.md",
+      "LICENSE",
+      "CHANGELOG.md"
+    ]
+  }
 }

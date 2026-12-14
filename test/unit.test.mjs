@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FeedClient, PricesClient, UasClient, ProClient, TensorustError } from '../dist/index.js';
+import { FeedClient, PricesClient, UasClient, ProClient, RouterClient, TensorustError } from '../dist/index.js';
 import { FeedClient as FeedSub } from '@tensorust/sdk/feed';
 import { PricesClient as PricesSub } from '@tensorust/sdk/prices';
 import { UasClient as UasSub } from '@tensorust/sdk/uas';
 import { ProClient as ProSub } from '@tensorust/sdk/pro';
+import { RouterClient as RouterSub } from '@tensorust/sdk/router';
 
 function mockFetch(responder = () => ({ status: 200, body: { ok: true } })) {
   const calls = [];
@@ -18,7 +19,7 @@ function mockFetch(responder = () => ({ status: 200, body: { ok: true } })) {
   return fn;
 }
 
-const ENV = ['TENSORUST_API_KEY', 'TENSORUST_FEED_API_KEY', 'TENSORUST_PRICES_API_KEY', 'TENSORUST_UAS_API_KEY', 'TENSORUST_PRO_API_KEY'];
+const ENV = ['TENSORUST_API_KEY', 'TENSORUST_FEED_API_KEY', 'TENSORUST_PRICES_API_KEY', 'TENSORUST_UAS_API_KEY', 'TENSORUST_PRO_API_KEY', 'TENSORUST_ROUTER_API_KEY'];
 function withEnv(vars, fn) {
   const saved = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
   for (const k of ENV) delete process.env[k];
@@ -132,4 +133,22 @@ test('non-JSON responses come back as text', async () => {
 test('missing path parameter is a clear error', async () => {
   const c = new PricesClient({ apiKey: 'k', fetch: mockFetch() });
   await assert.rejects(c.get('/v1/prices/{provider}/{model}', { path: { provider: 'openai' } }), /missing path parameter "model"/);
+});
+
+test('RouterClient: only a router key is sent; route posts JSON', async () => {
+  withEnv({ TENSORUST_API_KEY: 'k_all' }, () => {
+    assert.equal(new RouterClient({ fetch: mockFetch() }).hasKey, false);
+  });
+  withEnv({ TENSORUST_ROUTER_API_KEY: 'trk_x' }, () => {
+    assert.equal(new RouterClient({ fetch: mockFetch() }).hasKey, true);
+  });
+  await withEnv({}, async () => {
+    const f = mockFetch();
+    await new RouterClient({ fetch: f }).route({ prompt: 'What is 2+2?', models: ['openai/gpt-4o-mini'] });
+    assert.equal(f.calls[0].url, 'https://router.tensorust.com/v1/route');
+    assert.equal(f.calls[0].init.method, 'POST');
+    assert.equal(f.calls[0].init.headers.authorization, undefined);
+    assert.deepEqual(JSON.parse(f.calls[0].init.body), { prompt: 'What is 2+2?', models: ['openai/gpt-4o-mini'] });
+  });
+  assert.equal(RouterSub, RouterClient);
 });

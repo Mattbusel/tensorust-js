@@ -2,7 +2,7 @@
 // TENSORUST_FEED_API_KEY / TENSORUST_PRICES_API_KEY / TENSORUST_UAS_API_KEY.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FeedClient, PricesClient, UasClient, ProClient, TensorustError } from '../dist/index.js';
+import { FeedClient, PricesClient, UasClient, ProClient, RouterClient, TensorustError } from '../dist/index.js';
 
 const live = process.env.TENSORUST_LIVE === '1';
 const opt = (envVar) => ({ skip: !live ? 'set TENSORUST_LIVE=1' : !process.env[envVar] ? `${envVar} not set` : false });
@@ -59,4 +59,13 @@ test('pro: /api/me without a key is a 401 TensorustError', { skip: !live && 'set
     assert.equal(typeof e.body.error, 'string');
     return true;
   });
+});
+
+test('router: keyless demo route and grounding', { skip: !live && 'set TENSORUST_LIVE=1' }, async () => {
+  const c = new RouterClient({ apiKey: '' });
+  const r = await c.route({ prompt: 'What is 2+2?', models: ['openai/gpt-4o', 'openai/gpt-4o-mini'] });
+  assert.equal(r.demo, true);
+  assert.ok(['openai/gpt-4o', 'openai/gpt-4o-mini'].includes(r.model));
+  const g = await c.checkGrounding({ source: 'Revenue was $5M in 2024.', answer: 'Revenue was $7M.' });
+  assert.equal(g.flagged, true);
 });

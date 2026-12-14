@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - 2026-12-14
+
+- `RouterClient` for the Spend Router (router.tensorust.com): `route`, `reportUsage`, `usage`, `decide`,
+  `checkGrounding`, `models`, `benchmark`, typed from its OpenAPI 3.1 document. Subpath export `@tensorust/sdk/router`.
+- Key from `TENSORUST_ROUTER_API_KEY` only (`trk_...`); without one, routing and grounding run as the keyless demo.
+
 ## 0.1.0 - 2026-12-14
 
 - First release. Typed clients generated from the published OpenAPI 3.1 documents:
