@@ -233,9 +233,6 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          },
           "413": {
             "description": "More receivers in one request than the plan fuses.",
             "content": {
@@ -265,6 +262,9 @@
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         },
         "security": [
@@ -336,9 +336,6 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          },
           "413": {
             "description": "More than 20,000 points.",
             "content": {
@@ -358,6 +355,9 @@
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         },
         "security": [
@@ -484,9 +484,6 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          },
           "429": {
             "description": "Monthly quota for this meter reached.",
             "content": {
@@ -496,6 +493,9 @@
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         },
         "security": [
@@ -598,9 +598,6 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          },
           "429": {
             "description": "Monthly quota for this meter reached.",
             "content": {
@@ -610,6 +607,9 @@
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         },
         "security": [
@@ -745,9 +745,6 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          },
           "404": {
             "description": "No such flight (or past retention).",
             "content": {
@@ -757,6 +754,9 @@
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         },
         "security": [
@@ -1179,13 +1179,13 @@
         "type": "object",
         "required": [
           "ok",
-          "service"
+          "version"
         ],
         "properties": {
           "ok": {
             "type": "boolean"
           },
-          "service": {
+          "version": {
             "type": "string"
           }
         }

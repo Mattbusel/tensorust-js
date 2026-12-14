@@ -221,7 +221,7 @@ export interface components {
         };
         Health: {
             ok: boolean;
-            service: string;
+            version: string;
         };
         /** @description This calendar month (UTC). */
         Usage: {

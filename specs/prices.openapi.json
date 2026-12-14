@@ -47,6 +47,10 @@
     {
       "name": "Export",
       "description": "The table in other tools' pricing formats."
+    },
+    {
+      "name": "embed",
+      "description": "Badges and cards sites can embed"
     }
   ],
   "paths": {
@@ -1062,7 +1066,121 @@
             "$ref": "#/components/responses/ServerError"
           }
         },
-        "security": []
+        "security": [],
+        "description": "Entries carry prices and the date each was checked."
+      }
+    },
+    "/badge/{provider}/{model}.svg": {
+      "get": {
+        "operationId": "priceBadge",
+        "summary": "Embeddable price badge (SVG, public)",
+        "tags": [
+          "embed"
+        ],
+        "security": [
+          {}
+        ],
+        "description": "Shields-style badge with the model's current input and output price per 1M tokens, linking to its price page. Optional label overrides the left text.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG badge",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model (grey badge)",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/embed/{provider}/{model}": {
+      "get": {
+        "operationId": "priceEmbed",
+        "summary": "Embeddable price card (HTML for an iframe, public)",
+        "tags": [
+          "embed"
+        ],
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML card",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -1305,6 +1423,20 @@
           "checked": {
             "type": "string",
             "description": "Date the price was last verified."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pricing note for this model (conditions, tiers)."
+          },
+          "scheduled": {
+            "description": "An announced future price change, when there is one; null otherwise.",
+            "type": [
+              "object",
+              "null"
+            ]
           }
         }
       },

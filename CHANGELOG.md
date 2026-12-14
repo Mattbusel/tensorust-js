@@ -1,5 +1,13 @@
 # Changelog
 
+
+## 0.4.0 - 2026-12-14
+
+- `FeedClient`: global sanctions screening. `kyb()` (POST /v1/kyb) screens a company, its owners and officers
+  against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US
+  restricted lists, with the OFAC 50 Percent Rule and the EU and UK ownership-and-control tests. `globalLists()`,
+  `globalChanges()` and `globalAsOf()` (Global Pro). Specs refreshed from the live services.
+
 ## 0.3.0 - 2026-12-14
 
 - `SpendClient` (`@tensorust/sdk/spend`) for AI Spend (https://spend.tensorust.com). `audit()` runs the free audit

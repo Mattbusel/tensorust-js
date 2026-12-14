@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Product page redirect
+         * API index (JSON); browsers are redirected to the product page
          * @description The bare host redirects to the product page.
          */
         get: operations["root"];
@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * Screen one business
-         * @description Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.
+         * @description Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
          */
         get: operations["screen"];
         put?: never;
@@ -73,7 +73,7 @@ export interface paths {
         put?: never;
         /**
          * Batch screen (CSV or JSON)
-         * @description Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+         * @description Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
          */
         post: operations["screenBatch"];
         delete?: never;
@@ -111,7 +111,7 @@ export interface paths {
         };
         /**
          * Point-in-time screen with signed evidence
-         * @description Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.
+         * @description Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys. One of name or record_id is required.
          */
         get: operations["asOf"];
         put?: never;
@@ -366,6 +366,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/kyb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * KYB check: a company, its owners and officers in one call
+         * @description Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+         */
+        post: operations["kybCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/global/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Global change log
+         * @description Every addition, removal and amendment on the global sanctions lists since recording began (December 14, 2026), with the entry as it stood. Global Pro, feed SLA, platform and enterprise keys.
+         */
+        get: operations["globalChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/global/as-of": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Was it on a global sanctions list on date D
+         * @description Point-in-time answer from the recorded global change log, one sealed evidence record per matched list entry (SHA-256 over canonical JSON, Ed25519 signature; key at /v1/evidence-key). Global Pro, feed SLA, platform and enterprise keys.
+         */
+        get: operations["globalAsOf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/global/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Global lists covered
+         * @description Public: the global sanctions lists covered, entries per list and when each was last refreshed.
+         */
+        get: operations["globalLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -570,6 +650,8 @@ export interface components {
             premium_release?: string | null;
             /** @description Scored matching with ownership exposure; a string notice in preview. */
             matching?: components["schemas"]["MatchResult"] | null | string;
+            /** @description When the screened lists were last refreshed. */
+            lists_pulled?: string;
         } & {
             [key: string]: unknown;
         };
@@ -980,10 +1062,27 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Redirect to https://tensorust.com/restricted-parties */
+            /** @description JSON index of the API (any client that does not ask for text/html) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name?: string;
+                        api?: {
+                            [key: string]: string;
+                        };
+                        auth?: string;
+                        openapi?: string;
+                        pricing?: string;
+                        trial?: string;
+                    };
+                };
+            };
+            /** @description Accept: text/html: redirect to https://tensorust.com/restricted-parties */
             307: {
                 headers: {
-                    Location?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -1345,11 +1444,11 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Business name. Pass name or record_id.
+                 * @description Business name. Pass name or record_id. Send name or record_id (one is required; the API answers 400 without either).
                  * @example Huawei Technologies
                  */
                 name?: string;
-                /** @description Stable record id from the feed files. */
+                /** @description Stable record id from the feed files. Send name or record_id (one is required; the API answers 400 without either). */
                 record_id?: string;
                 /**
                  * @description YYYY-MM-DD or an ISO time; default now. Not in the future.
@@ -2415,6 +2514,208 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BadgeVerification"];
                     "text/html": string;
+                };
+            };
+        };
+    };
+    kybCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "company": {
+                 *         "name": "Acme Trading Ltd",
+                 *         "country": "GB"
+                 *       },
+                 *       "owners": [
+                 *         {
+                 *           "name": "Jane Doe",
+                 *           "type": "person",
+                 *           "pct": 60
+                 *         },
+                 *         {
+                 *           "name": "Northwind Holdings",
+                 *           "type": "company",
+                 *           "pct": 40
+                 *         }
+                 *       ],
+                 *       "officers": [
+                 *         {
+                 *           "name": "John Roe",
+                 *           "role": "director"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    company: {
+                        name: string;
+                        /** @description ISO 3166-1 alpha-2 */
+                        country?: string;
+                    };
+                    owners?: {
+                        name: string;
+                        /** @enum {string} */
+                        type?: "person" | "company";
+                        pct?: number;
+                        country?: string;
+                        /** @description YYYY or YYYY-MM-DD */
+                        dob?: string;
+                    }[];
+                    officers?: {
+                        name: string;
+                        role?: string;
+                        country?: string;
+                        dob?: string;
+                    }[];
+                    reference?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description decision, reasons, company result, declared_ownership per rule (ofac-50, eu-50, uk-50), owners and officers with their hits. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Bad request; nothing charged. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Payment required (x402). */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Key without a global plan. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Monthly allowance reached; nothing screened. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    globalChanges: {
+        parameters: {
+            query?: {
+                since?: string;
+                after_id?: number;
+                list?: "ofac_sdn" | "ofac_cons" | "un_sc" | "eu_fsf" | "uk_fcdo" | "ca_sema" | "au_dfat";
+                /** @description added,removed,changed */
+                kind?: string;
+                limit?: number;
+                /** @description Include the starting state recorded by the first build. */
+                baseline?: "1";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description count, next_after_id, events */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Plan without the global change log. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    globalAsOf: {
+        parameters: {
+            query: {
+                name?: string;
+                /** @description e.g. eu_fsf:13 */
+                record_key?: string;
+                /** @description YYYY-MM-DD or an ISO time */
+                date: string;
+                threshold?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description as_of, history_starts, any_on_list, results (sealed evidence) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Plan without point-in-time answers. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    globalLists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description lists, entries, built_at */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
                 };
             };
         };

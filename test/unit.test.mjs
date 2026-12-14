@@ -173,3 +173,19 @@ test('SpendClient: free audit posts CSV without a key; plan routes send the asp 
   assert.equal(f.calls[0].init.headers.authorization, 'Bearer asp_live_x');
   assert.equal(f.calls[1].init.headers['content-type'], 'application/json');
 });
+
+test('feed: kyb and global routes', async () => {
+  const f = mockFetch(() => ({ status: 200, body: { decision: 'review' } }));
+  const c = new FeedClient({ apiKey: 'urp_test', fetch: f });
+  const r = await c.kyb({ company: { name: 'Acme Trading Ltd', country: 'GB' }, owners: [{ name: 'Jane Doe', type: 'person', pct: 60 }] });
+  assert.equal(r.decision, 'review');
+  assert.equal(String(f.calls[0].url), 'https://feed.tensorust.com/v1/kyb');
+  assert.equal(f.calls[0].init.method, 'POST');
+  assert.equal(JSON.parse(f.calls[0].init.body).owners[0].pct, 60);
+  await c.globalChanges({ since: '2026-12-14', list: 'eu_fsf' });
+  assert.match(String(f.calls[1].url), /\/v1\/global\/changes\?.*list=eu_fsf/);
+  await c.globalAsOf({ name: 'Sovcomflot', date: '2026-12-20' });
+  assert.match(String(f.calls[2].url), /\/v1\/global\/as-of\?.*date=2026-12-20/);
+  await c.globalLists();
+  assert.equal(String(f.calls[3].url), 'https://feed.tensorust.com/v1/global/lists');
+});

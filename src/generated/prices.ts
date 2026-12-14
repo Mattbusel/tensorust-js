@@ -279,8 +279,48 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Public table in LiteLLM or OpenLIT pricing format (free, refreshed less often) */
+        /**
+         * Public table in LiteLLM or OpenLIT pricing format (free, refreshed less often)
+         * @description Entries carry prices and the date each was checked.
+         */
         get: operations["exportPublicPrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/badge/{provider}/{model}.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Embeddable price badge (SVG, public)
+         * @description Shields-style badge with the model's current input and output price per 1M tokens, linking to its price page. Optional label overrides the left text.
+         */
+        get: operations["priceBadge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/embed/{provider}/{model}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Embeddable price card (HTML for an iframe, public) */
+        get: operations["priceEmbed"];
         put?: never;
         post?: never;
         delete?: never;
@@ -363,6 +403,10 @@ export interface components {
             inference_geo?: unknown;
             /** @description Date the price was last verified. */
             checked?: string;
+            /** @description Pricing note for this model (conditions, tiers). */
+            note?: string | null;
+            /** @description An announced future price change, when there is one; null otherwise. */
+            scheduled?: Record<string, never> | null;
         } & {
             [key: string]: unknown;
         };
@@ -1216,6 +1260,72 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             502: components["responses"]["ServerError"];
+        };
+    };
+    priceBadge: {
+        parameters: {
+            query?: {
+                label?: string;
+            };
+            header?: never;
+            path: {
+                provider: string;
+                model: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SVG badge */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+            /** @description Unknown model (grey badge) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+        };
+    };
+    priceEmbed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+                model: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description HTML card */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Unknown model */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
         };
     };
 }

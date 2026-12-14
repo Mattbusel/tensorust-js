@@ -1,927 +1,927 @@
 {
- "openapi": "3.1.0",
- "info": {
-  "title": "AI Spend API",
-  "version": "1.0.0",
-  "description": "AI/LLM spend management: spend by team, project and API key across OpenAI, Anthropic, AWS Bedrock, Google Vertex AI, Azure OpenAI and OpenRouter; anomaly alerts; budget caps enforced against provider billing; savings priced to the cent; one-call routing to cheaper models. The audit endpoint is free and needs no key. Every /v1 route needs an account key from a Team ($399/month) or Business ($1,499/month) plan: https://spend.tensorust.com/#pricing",
-  "contact": {
-   "name": "Tensorust",
-   "url": "https://spend.tensorust.com",
-   "email": "mattbusel@tensorust.com"
-  },
-  "termsOfService": "https://spend.tensorust.com/privacy",
-  "x-logo": {
-   "url": "https://tensorust.com/img/v2/mascot-512.png"
-  }
- },
- "servers": [
-  {
-   "url": "https://spend.tensorust.com"
-  }
- ],
- "externalDocs": {
-  "description": "API reference",
-  "url": "https://spend.tensorust.com/docs"
- },
- "security": [
-  {
-   "bearer": []
-  }
- ],
- "tags": [
-  {
-   "name": "Free audit",
-   "description": "No key needed."
-  },
-  {
-   "name": "Account and data"
-  },
-  {
-   "name": "Spend"
-  },
-  {
-   "name": "Budgets"
-  },
-  {
-   "name": "Routing"
-  },
-  {
-   "name": "Billing"
-  }
- ],
- "paths": {
-  "/audit": {
-   "post": {
-    "summary": "Free spend audit of a usage export",
-    "tags": [
-     "Free audit"
-    ],
-    "operationId": "freeAudit",
-    "responses": {
-     "200": {
-      "description": "Monthly spend and savings found",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Spend API",
+    "version": "1.0.0",
+    "description": "AI/LLM spend management: spend by team, project and API key across OpenAI, Anthropic, AWS Bedrock, Google Vertex AI, Azure OpenAI and OpenRouter; anomaly alerts; budget caps enforced against provider billing; savings priced to the cent; one-call routing to cheaper models. The audit endpoint is free and needs no key. Every /v1 route needs an account key from a Team ($399/month) or Business ($1,499/month) plan: https://spend.tensorust.com/#pricing",
+    "contact": {
+      "name": "Tensorust",
+      "url": "https://spend.tensorust.com",
+      "email": "mattbusel@tensorust.com"
     },
-    "description": "Upload an OpenAI or Anthropic usage export (JSON), AWS Cost and Usage Report CSV (Bedrock), Google Cloud billing export CSV (Vertex AI), Azure cost export CSV (Azure OpenAI), OpenRouter activity JSON, or a CSV with date, model, input_tokens, output_tokens (up to 4 MB). Returns the monthly spend and the size of the savings found. The line-item savings plan is included with a plan.",
-    "parameters": [
-     {
-      "name": "channel",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      },
-      "description": "Where the request came from (attribution on the upgrade link)."
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "text/csv": {
-       "schema": {
-        "type": "string"
-       },
-       "example": "date,model,input_tokens,output_tokens\n2026-11-01,gpt-4o,4000000,900000\n2026-11-02,claude-sonnet-4-5,3000000,700000\n"
-      },
-      "application/json": {
-       "schema": {}
-      }
-     }
-    },
-    "security": []
-   }
-  },
-  "/v1/me": {
-   "get": {
-    "summary": "Plan, status, limits and routing quota used",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "getMe",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
+    "termsOfService": "https://spend.tensorust.com/privacy",
+    "x-logo": {
+      "url": "https://tensorust.com/img/v2/mascot-512.png"
     }
-   }
   },
-  "/v1/connections": {
-   "get": {
-    "summary": "List provider connections",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "listConnections",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
+  "servers": [
+    {
+      "url": "https://spend.tensorust.com"
     }
-   },
-   "post": {
-    "summary": "Connect a provider account",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "addConnection",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "description": "Checked against the provider, then stored encrypted; never returned. provider: openai | anthropic (admin_key), bedrock (access_key_id, secret_access_key), vertex (service_account, billing_table), azure (tenant_id, client_id, client_secret, subscription_id), openrouter (admin_key). Optional label.",
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       },
-       "example": {
-        "provider": "openai",
-        "admin_key": "sk-admin-...",
-        "label": "prod"
-       }
-      }
-     }
-    }
-   }
+  ],
+  "externalDocs": {
+    "description": "API reference",
+    "url": "https://spend.tensorust.com/docs"
   },
-  "/v1/connections/{id}": {
-   "delete": {
-    "summary": "Remove a connection and its usage rows",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "removeConnection",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   }
-  },
-  "/v1/uploads": {
-   "post": {
-    "summary": "Upload a usage or billing export",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "uploadExport",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "parameters": [
-     {
-      "name": "label",
-      "in": "query",
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "text/csv": {
-       "schema": {
-        "type": "string"
-       }
-      },
-      "application/json": {
-       "schema": {}
-      }
-     }
+  "security": [
+    {
+      "bearer": []
     }
-   }
-  },
-  "/v1/settings": {
-   "get": {
-    "summary": "Team rules, webhooks, anomaly and savings settings",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "getSettings",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    }
-   },
-   "put": {
-    "summary": "Update settings",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "putSettings",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
+  ],
+  "tags": [
+    {
+      "name": "Free audit",
+      "description": "No key needed."
     },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       },
-       "example": {
-        "teams": [
-         {
-          "name": "Search",
-          "match": [
-           "project:search*",
-           "key:search-*"
-          ]
-         }
+    {
+      "name": "Account and data"
+    },
+    {
+      "name": "Spend"
+    },
+    {
+      "name": "Budgets"
+    },
+    {
+      "name": "Routing"
+    },
+    {
+      "name": "Billing"
+    }
+  ],
+  "paths": {
+    "/audit": {
+      "post": {
+        "summary": "Free spend audit of a usage export",
+        "tags": [
+          "Free audit"
         ],
-        "webhooks": [
-         "https://hooks.slack.com/services/..."
-        ],
-        "anomaly": {
-         "min_usd": 25,
-         "sensitivity": 4
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/v1/sync": {
-   "post": {
-    "summary": "Pull usage now and recompute",
-    "tags": [
-     "Account and data"
-    ],
-    "operationId": "sync",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "description": "Also runs automatically every 6 hours. 429 if synced in the last 2 minutes."
-   }
-  },
-  "/v1/overview": {
-   "get": {
-    "summary": "Month to date, forecast, and spend by team, project, key, model and provider",
-    "tags": [
-     "Spend"
-    ],
-    "operationId": "getOverview",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    }
-   }
-  },
-  "/v1/anomalies": {
-   "get": {
-    "summary": "Spikes and new spenders over the last 3 days",
-    "tags": [
-     "Spend"
-    ],
-    "operationId": "getAnomalies",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    }
-   }
-  },
-  "/v1/savings": {
-   "get": {
-    "summary": "Savings plan: each workload's recommended model and levers with monthly dollars",
-    "tags": [
-     "Spend"
-    ],
-    "operationId": "getSavings",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    }
-   }
-  },
-  "/v1/reports": {
-   "get": {
-    "summary": "List monthly reports",
-    "tags": [
-     "Spend"
-    ],
-    "operationId": "listReports",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    }
-   }
-  },
-  "/v1/reports/{month}": {
-   "get": {
-    "summary": "Monthly report",
-    "tags": [
-     "Spend"
-    ],
-    "operationId": "getReport",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "parameters": [
-     {
-      "name": "month",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^\\d{4}-\\d{2}$"
-      }
-     },
-     {
-      "name": "format",
-      "in": "query",
-      "schema": {
-       "type": "string",
-       "enum": [
-        "json",
-        "html"
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "/v1/budgets": {
-   "get": {
-    "summary": "Caps with spent, leased, remaining and month-end forecast",
-    "tags": [
-     "Budgets"
-    ],
-    "operationId": "getBudgets",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "parameters": [
-     {
-      "name": "month",
-      "in": "query",
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   },
-   "put": {
-    "summary": "Set budget caps",
-    "tags": [
-     "Budgets"
-    ],
-    "operationId": "putBudgets",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       },
-       "example": {
-        "caps": {
-         "teams/Search": {
-          "usd": 5000,
-          "period": "month",
-          "alert_at": [
-           0.5,
-           0.8,
-           1
-          ]
-         }
+        "operationId": "freeAudit",
+        "responses": {
+          "200": {
+            "description": "Monthly spend and savings found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
         },
-        "webhooks": [
-         "https://hooks.slack.com/services/..."
+        "description": "Upload an OpenAI or Anthropic usage export (JSON), AWS Cost and Usage Report CSV (Bedrock), Google Cloud billing export CSV (Vertex AI), Azure cost export CSV (Azure OpenAI), OpenRouter activity JSON, or a CSV with date, model, input_tokens, output_tokens (up to 4 MB). Returns the monthly spend and the size of the savings found. The line-item savings plan is included with a plan.",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Where the request came from (attribution on the upgrade link)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "date,model,input_tokens,output_tokens\n2026-11-01,gpt-4o,4000000,900000\n2026-11-02,claude-sonnet-4-5,3000000,700000\n"
+            },
+            "application/json": {
+              "schema": {}
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "summary": "Plan, status, limits and routing quota used",
+        "tags": [
+          "Account and data"
+        ],
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      }
+    },
+    "/v1/connections": {
+      "get": {
+        "summary": "List provider connections",
+        "tags": [
+          "Account and data"
+        ],
+        "operationId": "listConnections",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      },
+      "post": {
+        "summary": "Connect a provider account",
+        "tags": [
+          "Account and data"
+        ],
+        "operationId": "addConnection",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "description": "Checked against the provider, then stored encrypted; never returned. provider: openai | anthropic (admin_key), bedrock (access_key_id, secret_access_key), vertex (service_account, billing_table), azure (tenant_id, client_id, client_secret, subscription_id), openrouter (admin_key). Optional label.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "provider": "openai",
+                "admin_key": "sk-admin-...",
+                "label": "prod"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/connections/{id}": {
+      "delete": {
+        "summary": "Remove a connection and its usage rows",
+        "tags": [
+          "Account and data"
+        ],
+        "operationId": "removeConnection",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ]
-       }
       }
-     }
-    }
-   }
-  },
-  "/v1/budget/check": {
-   "get": {
-    "summary": "Remaining under every cap that governs a scope",
-    "tags": [
-     "Budgets"
-    ],
-    "operationId": "checkBudget",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
     },
-    "parameters": [
-     {
-      "name": "scope",
-      "in": "query",
-      "schema": {
-       "type": "string",
-       "default": "*"
-      }
-     }
-    ]
-   }
-  },
-  "/v1/budget/lease": {
-   "post": {
-    "summary": "Reserve spend before a call (402 with ok:false when a cap would be passed)",
-    "tags": [
-     "Budgets"
-    ],
-    "operationId": "leaseBudget",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       },
-       "example": {
-        "scope": "teams/Search/app",
-        "usd": 0.4,
-        "ttl_seconds": 900
-       }
-      }
-     }
-    }
-   }
-  },
-  "/v1/budget/settle": {
-   "post": {
-    "summary": "Book actual spend for a lease and release the rest",
-    "tags": [
-     "Budgets"
-    ],
-    "operationId": "settleBudget",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       },
-       "example": {
-        "lease": "ls_...",
-        "spent_usd": 0.12,
-        "model": "gpt-4o"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/v1/budget/record": {
-   "post": {
-    "summary": "Book spend without a lease",
-    "tags": [
-     "Budgets"
-    ],
-    "operationId": "recordSpend",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       },
-       "example": {
-        "scope": "teams/Search",
-        "usd": 0.12
-       }
-      }
-     }
-    }
-   }
-  },
-  "/v1/route": {
-   "post": {
-    "summary": "Pick the cheapest model that holds quality for a request",
-    "tags": [
-     "Routing"
-    ],
-    "operationId": "route",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       },
-       "example": {
-        "baseline": "openai/gpt-4o",
-        "messages": [
-         {
-          "role": "user",
-          "content": "Summarize this ticket"
-         }
+    "/v1/uploads": {
+      "post": {
+        "summary": "Upload a usage or billing export",
+        "tags": [
+          "Account and data"
         ],
-        "models": [
-         "openai/gpt-4o",
-         "openai/gpt-4o-mini",
-         "anthropic/claude-haiku-4-5"
+        "operationId": "uploadExport",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "parameters": [
+          {
+            "name": "label",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "application/json": {
+              "schema": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "summary": "Team rules, webhooks, anomaly and savings settings",
+        "tags": [
+          "Account and data"
+        ],
+        "operationId": "getSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update settings",
+        "tags": [
+          "Account and data"
+        ],
+        "operationId": "putSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "teams": [
+                  {
+                    "name": "Search",
+                    "match": [
+                      "project:search*",
+                      "key:search-*"
+                    ]
+                  }
+                ],
+                "webhooks": [
+                  "https://hooks.slack.com/services/..."
+                ],
+                "anomaly": {
+                  "min_usd": 25,
+                  "sensitivity": 4
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sync": {
+      "post": {
+        "summary": "Pull usage now and recompute",
+        "tags": [
+          "Account and data"
+        ],
+        "operationId": "sync",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "description": "Also runs automatically every 6 hours. 429 if synced in the last 2 minutes."
+      }
+    },
+    "/v1/overview": {
+      "get": {
+        "summary": "Month to date, forecast, and spend by team, project, key, model and provider",
+        "tags": [
+          "Spend"
+        ],
+        "operationId": "getOverview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      }
+    },
+    "/v1/anomalies": {
+      "get": {
+        "summary": "Spikes and new spenders over the last 3 days",
+        "tags": [
+          "Spend"
+        ],
+        "operationId": "getAnomalies",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      }
+    },
+    "/v1/savings": {
+      "get": {
+        "summary": "Savings plan: each workload's recommended model and levers with monthly dollars",
+        "tags": [
+          "Spend"
+        ],
+        "operationId": "getSavings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      }
+    },
+    "/v1/reports": {
+      "get": {
+        "summary": "List monthly reports",
+        "tags": [
+          "Spend"
+        ],
+        "operationId": "listReports",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      }
+    },
+    "/v1/reports/{month}": {
+      "get": {
+        "summary": "Monthly report",
+        "tags": [
+          "Spend"
+        ],
+        "operationId": "getReport",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "html"
+              ]
+            }
+          }
         ]
-       }
       }
-     }
+    },
+    "/v1/budgets": {
+      "get": {
+        "summary": "Caps with spent, leased, remaining and month-end forecast",
+        "tags": [
+          "Budgets"
+        ],
+        "operationId": "getBudgets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "summary": "Set budget caps",
+        "tags": [
+          "Budgets"
+        ],
+        "operationId": "putBudgets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "caps": {
+                  "teams/Search": {
+                    "usd": 5000,
+                    "period": "month",
+                    "alert_at": [
+                      0.5,
+                      0.8,
+                      1
+                    ]
+                  }
+                },
+                "webhooks": [
+                  "https://hooks.slack.com/services/..."
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budget/check": {
+      "get": {
+        "summary": "Remaining under every cap that governs a scope",
+        "tags": [
+          "Budgets"
+        ],
+        "operationId": "checkBudget",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "*"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/budget/lease": {
+      "post": {
+        "summary": "Reserve spend before a call (402 with ok:false when a cap would be passed)",
+        "tags": [
+          "Budgets"
+        ],
+        "operationId": "leaseBudget",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "scope": "teams/Search/app",
+                "usd": 0.4,
+                "ttl_seconds": 900
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budget/settle": {
+      "post": {
+        "summary": "Book actual spend for a lease and release the rest",
+        "tags": [
+          "Budgets"
+        ],
+        "operationId": "settleBudget",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "lease": "ls_...",
+                "spent_usd": 0.12,
+                "model": "gpt-4o"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budget/record": {
+      "post": {
+        "summary": "Book spend without a lease",
+        "tags": [
+          "Budgets"
+        ],
+        "operationId": "recordSpend",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "scope": "teams/Search",
+                "usd": 0.12
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/route": {
+      "post": {
+        "summary": "Pick the cheapest model that holds quality for a request",
+        "tags": [
+          "Routing"
+        ],
+        "operationId": "route",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "baseline": "openai/gpt-4o",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "Summarize this ticket"
+                  }
+                ],
+                "models": [
+                  "openai/gpt-4o",
+                  "openai/gpt-4o-mini",
+                  "anthropic/claude-haiku-4-5"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing": {
+      "post": {
+        "summary": "Stripe billing portal link",
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "billingPortal",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      }
     }
-   }
   },
-  "/v1/billing": {
-   "post": {
-    "summary": "Stripe billing portal link",
-    "tags": [
-     "Billing"
-    ],
-    "operationId": "billingPortal",
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Account key asp_live_... from a Team or Business plan."
+      }
+    },
     "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
+      "Unauthorized": {
+        "description": "Missing or bad key",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string"
+                },
+                "upgrade": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
-       }
+      },
+      "PaymentRequired": {
+        "description": "Inactive subscription or plan limit",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string"
+                },
+                "upgrade": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "402": {
-      "$ref": "#/components/responses/PaymentRequired"
-     }
     }
-   }
-  }
- },
- "components": {
-  "securitySchemes": {
-   "bearer": {
-    "type": "http",
-    "scheme": "bearer",
-    "description": "Account key asp_live_... from a Team or Business plan."
-   }
   },
-  "responses": {
-   "Unauthorized": {
-    "description": "Missing or bad key",
-    "content": {
-     "application/json": {
-      "schema": {
-       "type": "object",
-       "properties": {
-        "error": {
-         "type": "string"
-        },
-        "upgrade": {
-         "type": "string"
-        }
-       }
-      }
-     }
-    }
-   },
-   "PaymentRequired": {
-    "description": "Inactive subscription or plan limit",
-    "content": {
-     "application/json": {
-      "schema": {
-       "type": "object",
-       "properties": {
-        "error": {
-         "type": "string"
-        },
-        "upgrade": {
-         "type": "string"
-        }
-       }
-      }
-     }
-    }
-   }
+  "x-mcp": {
+    "endpoint": "https://spend.tensorust.com/mcp",
+    "transport": "streamable-http",
+    "registry_name": "com.tensorust/ai-spend"
   }
- },
- "x-mcp": {
-  "endpoint": "https://spend.tensorust.com/mcp",
-  "transport": "streamable-http",
-  "registry_name": "com.tensorust/ai-spend"
- }
 }

@@ -1,5 +1,5 @@
 /**
- * US restricted-party screening (feed.tensorust.com).
+ * Restricted-party and global sanctions screening, KYB check (feed.tensorust.com).
  * Key: TENSORUST_FEED_API_KEY, then TENSORUST_API_KEY.
  * Plans: https://tensorust.com/restricted-parties?channel=sdk
  */
@@ -65,6 +65,30 @@ export class FeedClient extends BaseClient<paths> {
   /** Changes to the lists since a date or release. */
   changes(query: QueryOf<operations['changes']> = {}): Promise<ResponseOf<operations['changes']>> {
     return this.get('/v1/changes', { query });
+  }
+
+  /**
+   * KYB check (POST /v1/kyb, global plans): a company, its owners and officers against the OFAC SDN and non-SDN,
+   * UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, with the OFAC
+   * 50 Percent Rule and the EU and UK ownership-and-control tests over known and declared ownership.
+   */
+  kyb(body: BodyOf<operations['kybCheck']>): Promise<ResponseOf<operations['kybCheck']>> {
+    return this.post('/v1/kyb', { body });
+  }
+
+  /** Global sanctions lists covered, entries per list and refresh times (no key needed). */
+  globalLists(): Promise<ResponseOf<operations['globalLists']>> {
+    return this.get('/v1/global/lists');
+  }
+
+  /** Global change log: additions, removals and amendments on the global lists (Global Pro). */
+  globalChanges(query: QueryOf<operations['globalChanges']> = {}): Promise<ResponseOf<operations['globalChanges']>> {
+    return this.get('/v1/global/changes', { query });
+  }
+
+  /** Was it on a global sanctions list on a date, with sealed evidence (Global Pro). */
+  globalAsOf(query: QueryOf<operations['globalAsOf']>): Promise<ResponseOf<operations['globalAsOf']>> {
+    return this.get('/v1/global/as-of', { query });
   }
 
   /** Service status (no key needed). */
