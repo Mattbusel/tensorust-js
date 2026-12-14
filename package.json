@@ -1,7 +1,7 @@
 {
   "name": "@tensorust/sdk",
-  "version": "0.2.0",
-  "description": "Typed TypeScript client for the Tensorust APIs: restricted-party screening, LLM prices, UAS airspace and Remote ID, SBOM attestation, LLM spend router.",
+  "version": "0.3.0",
+  "description": "Typed TypeScript client for the Tensorust APIs: restricted-party screening, LLM prices, UAS airspace and Remote ID, SBOM attestation, LLM spend router, AI Spend (free AI/LLM bill audit, spend by team, budgets).",
   "license": "MIT",
   "author": "Tensorust LLC",
   "homepage": "https://github.com/Mattbusel/tensorust-js#readme",
@@ -12,6 +12,9 @@
   "bugs": "https://github.com/Mattbusel/tensorust-js/issues",
   "keywords": [
     "tensorust",
+    "ai-spend",
+    "llm-cost",
+    "finops",
     "restricted-party-screening",
     "sanctions",
     "kyb",
@@ -55,6 +58,10 @@
     "./router": {
       "types": "./dist/router.d.ts",
       "import": "./dist/router.js"
+    },
+    "./spend": {
+      "types": "./dist/spend.d.ts",
+      "import": "./dist/spend.js"
     },
     "./package.json": "./package.json"
   },

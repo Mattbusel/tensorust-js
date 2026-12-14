@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 - 2026-12-14
+
+- `SpendClient` (`@tensorust/sdk/spend`) for AI Spend (https://spend.tensorust.com). `audit()` runs the free audit
+  of an OpenAI or Anthropic usage export, AWS CUR (Bedrock), Google Cloud billing export (Vertex AI), Azure cost
+  export (Azure OpenAI) or OpenRouter activity and returns the monthly spend and savings found, no key. With a plan
+  key (`TENSORUST_SPEND_API_KEY`): `overview`, `savings`, `anomalies`, `budgets`, `budgetCheck`, `lease` / `settle`
+  / `record`, `connect`, `upload`, `sync`, `route`, `reports`. Types generated from
+  https://spend.tensorust.com/openapi.json.
+
 ## 0.2.0 - 2026-12-14
 
 - `RouterClient` for the Spend Router (router.tensorust.com): `route`, `reportUsage`, `usage`, `decide`,

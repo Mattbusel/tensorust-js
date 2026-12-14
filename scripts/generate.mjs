@@ -12,6 +12,7 @@ const apis = {
   uas: 'https://uas.tensorust.com/openapi.json',
   pro: 'https://sbom.tensorust.com/openapi.json',
   router: 'https://router.tensorust.com/openapi.json',
+  spend: 'https://spend.tensorust.com/openapi.json',
 };
 
 if (process.argv.includes('--fetch')) {

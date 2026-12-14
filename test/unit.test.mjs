@@ -152,3 +152,24 @@ test('RouterClient: only a router key is sent; route posts JSON', async () => {
   });
   assert.equal(RouterSub, RouterClient);
 });
+
+test('SpendClient: free audit posts CSV without a key; plan routes send the asp key', async () => {
+  const { SpendClient: SpendSub } = await import('@tensorust/sdk/spend');
+  const { SpendClient } = await import('../dist/index.js');
+  assert.equal(SpendSub, SpendClient);
+  await withEnv({ TENSORUST_API_KEY: 'k_all' }, async () => {
+    const f = mockFetch();
+    await new SpendClient({ fetch: f }).audit('date,model,input_tokens,output_tokens\n2026-11-01,gpt-4o,1000,10\n');
+    assert.equal(f.calls[0].url, 'https://spend.tensorust.com/audit?channel=sdk-js');
+    assert.equal(f.calls[0].init.method, 'POST');
+    assert.equal(f.calls[0].init.headers.authorization, undefined);
+    assert.equal(f.calls[0].init.headers['content-type'], 'text/csv');
+  });
+  const f = mockFetch();
+  const c = new SpendClient({ apiKey: 'asp_live_x', fetch: f });
+  await c.budgetCheck('teams/Search');
+  await c.audit({ data: [] });
+  assert.equal(f.calls[0].url, 'https://spend.tensorust.com/v1/budget/check?scope=teams%2FSearch');
+  assert.equal(f.calls[0].init.headers.authorization, 'Bearer asp_live_x');
+  assert.equal(f.calls[1].init.headers['content-type'], 'application/json');
+});
