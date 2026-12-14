@@ -153,19 +153,19 @@ export class BaseClient<P> {
   }
 
   /** Typed GET. */
-  get<K extends PathsWithMethod<P, 'get'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'get'>>) {
+  get<K extends PathsWithMethod<P, 'get'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'get'>>): Promise<ResponseOf<OperationOf<P, K, 'get'>>> {
     return this.request('get', path, opts);
   }
   /** Typed POST. */
-  post<K extends PathsWithMethod<P, 'post'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'post'>>) {
+  post<K extends PathsWithMethod<P, 'post'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'post'>>): Promise<ResponseOf<OperationOf<P, K, 'post'>>> {
     return this.request('post', path, opts);
   }
   /** Typed PUT. */
-  put<K extends PathsWithMethod<P, 'put'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'put'>>) {
+  put<K extends PathsWithMethod<P, 'put'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'put'>>): Promise<ResponseOf<OperationOf<P, K, 'put'>>> {
     return this.request('put', path, opts);
   }
   /** Typed DELETE. */
-  delete<K extends PathsWithMethod<P, 'delete'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'delete'>>) {
+  delete<K extends PathsWithMethod<P, 'delete'>>(path: K, opts?: RequestOptions<OperationOf<P, K, 'delete'>>): Promise<ResponseOf<OperationOf<P, K, 'delete'>>> {
     return this.request('delete', path, opts);
   }
 }

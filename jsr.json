@@ -1,0 +1,13 @@
+{
+  "name": "@tensorust/sdk",
+  "version": "0.1.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./feed": "./src/feed.ts",
+    "./prices": "./src/prices.ts",
+    "./uas": "./src/uas.ts",
+    "./pro": "./src/pro.ts"
+  },
+  "publish": { "include": ["src/**/*.ts", "README.md", "LICENSE", "CHANGELOG.md"] }
+}

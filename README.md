@@ -13,11 +13,14 @@ Every client also reads `TENSORUST_API_KEY` when its product variable is unset.
 
 ## Install
 
+From JSR (https://jsr.io/@tensorust/sdk):
+
 ```bash
-npm install @tensorust/sdk
+npx jsr add @tensorust/sdk        # npm, pnpm, yarn
+deno add jsr:@tensorust/sdk       # Deno
 ```
 
-Until the npm release, install from GitHub:
+From GitHub:
 
 ```bash
 npm install github:Mattbusel/tensorust-js
