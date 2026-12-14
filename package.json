@@ -1,0 +1,58 @@
+{
+  "name": "@tensorust/sdk",
+  "version": "0.1.0",
+  "description": "Typed TypeScript client for the Tensorust APIs: restricted-party screening, LLM prices, UAS airspace and Remote ID, SBOM attestation.",
+  "license": "MIT",
+  "author": "Tensorust LLC",
+  "homepage": "https://github.com/Mattbusel/tensorust-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mattbusel/tensorust-js.git"
+  },
+  "bugs": "https://github.com/Mattbusel/tensorust-js/issues",
+  "keywords": ["tensorust", "restricted-party-screening", "sanctions", "kyb", "llm-prices", "uas", "remote-id", "sbom", "openapi"],
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./feed": {
+      "types": "./dist/feed.d.ts",
+      "import": "./dist/feed.js"
+    },
+    "./prices": {
+      "types": "./dist/prices.d.ts",
+      "import": "./dist/prices.js"
+    },
+    "./uas": {
+      "types": "./dist/uas.d.ts",
+      "import": "./dist/uas.js"
+    },
+    "./pro": {
+      "types": "./dist/pro.d.ts",
+      "import": "./dist/pro.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "specs", "README.md", "CHANGELOG.md", "LICENSE"],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "generate:fetch": "node scripts/generate.mjs --fetch",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/unit.test.mjs test/live.test.mjs",
+    "test:live": "npm run build && node --test test/live.test.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}
