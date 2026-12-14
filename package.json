@@ -1,6 +1,6 @@
 {
   "name": "@tensorust/sdk",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Typed TypeScript client for the Tensorust APIs: restricted-party screening, LLM prices, UAS airspace and Remote ID, SBOM attestation, LLM spend router, AI Spend (free AI/LLM bill audit, spend by team, budgets).",
   "license": "MIT",
   "author": "Tensorust LLC",
@@ -25,7 +25,11 @@
     "openapi",
     "llm-router",
     "model-routing",
-    "grounding"
+    "grounding",
+    "opentelemetry",
+    "otel",
+    "genai",
+    "span-processor"
   ],
   "type": "module",
   "engines": {
@@ -63,6 +67,10 @@
       "types": "./dist/spend.d.ts",
       "import": "./dist/spend.js"
     },
+    "./otel": {
+      "types": "./dist/otel.d.ts",
+      "import": "./dist/otel.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -76,12 +84,14 @@
     "generate": "node scripts/generate.mjs",
     "generate:fetch": "node scripts/generate.mjs --fetch",
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/unit.test.mjs test/live.test.mjs",
+    "test": "npm run build && node --test test/unit.test.mjs test/otel.test.mjs test/live.test.mjs",
     "test:live": "npm run build && node --test test/live.test.mjs",
     "prepack": "npm run build",
     "prepare": "npm run build"
   },
   "devDependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/sdk-trace-base": "^2.12.1",
     "@types/node": "^20.17.0",
     "openapi-typescript": "^7.13.0",
     "typescript": "^5.9.3"

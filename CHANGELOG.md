@@ -1,6 +1,15 @@
 # Changelog
 
 
+## 0.5.0 - 2026-12-14
+
+- `@tensorust/sdk/otel`: `CostSpanProcessor`, an OpenTelemetry span processor (sdk-trace-base 1.x and 2.x, no
+  dependencies) that writes `gen_ai.usage.cost.amount`, `.currency`, `.source`, `.pricing.id` and `.pricing.version`
+  on GenAI spans from their token counts (GenAI semantic conventions, OpenLLMetry and OpenInference attributes),
+  priced with the free llm-prices table. With an [llm-prices Pro](https://prices.tensorust.com/?channel=otel-js) key
+  (`proKey`, or `TENSORUST_PRICES_API_KEY` / `LLM_PRICES_KEY`) it prices from the live table, reloaded hourly.
+  Also `CostPricer`, `PriceTable` and `loadPriceTable` for pricing attributes anywhere else.
+
 ## 0.4.0 - 2026-12-14
 
 - `FeedClient`: global sanctions screening. `kyb()` (POST /v1/kyb) screens a company, its owners and officers

@@ -1,6 +1,6 @@
 {
   "name": "@tensorust/sdk",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
@@ -9,7 +9,8 @@
     "./uas": "./src/uas.ts",
     "./pro": "./src/pro.ts",
     "./router": "./src/router.ts",
-    "./spend": "./src/spend.ts"
+    "./spend": "./src/spend.ts",
+    "./otel": "./src/otel.ts"
   },
   "publish": {
     "include": [
